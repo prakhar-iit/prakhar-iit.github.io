@@ -1,0 +1,847 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Financial Research Assistant</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=Source+Sans+3:wght@400;600;700&family=Source+Code+Pro:wght@400;500&display=swap">
+<style>
+/* Layout: one reading column in the manner of an engineering design report: numbered sections, captioned figures and tables, ruled tables, no cards. */
+:root {
+  --bg: #ffffff;
+  --surface: #ffffff;
+  --ink: #1c2127;
+  --muted: #59626d;
+  --line: #d3d8de;
+  --rule: #1c2127;
+  --accent: #23518c;
+  --accent-soft: #edf2f8;
+  --amber: #8c6418;
+  --amber-soft: #f7f0e2;
+  --code-bg: #f3f4f6;
+  --font-body: "Source Serif 4", Charter, "Iowan Old Style", Georgia, serif;
+  --font-ui: "Source Sans 3", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "Source Code Pro", ui-monospace, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #16191d; --surface: #1c2025; --ink: #e2e5e9; --muted: #9ba3ad; --line: #353b43; --rule: #c9ced4;
+    --accent: #8fb3e3; --accent-soft: #1f2a39; --amber: #d8ae63; --amber-soft: #342b1b; --code-bg: #23282e;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #16191d; --surface: #1c2025; --ink: #e2e5e9; --muted: #9ba3ad; --line: #353b43; --rule: #c9ced4;
+  --accent: #8fb3e3; --accent-soft: #1f2a39; --amber: #d8ae63; --amber-soft: #342b1b; --code-bg: #23282e;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink); font: 16.5px/1.62 var(--font-body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.page { max-width: 860px; margin: 0 auto; padding-block: 48px 72px; display: flex; flex-direction: column; gap: 56px; }
+h1, h2, h3 { font-family: var(--font-ui); text-wrap: balance; margin: 0; line-height: 1.25; color: var(--ink); }
+h1 { font-size: clamp(28px, 4vw, 34px); font-weight: 700; letter-spacing: -0.005em; }
+h2 { font-size: 22px; font-weight: 700; }
+h3 { font-size: 16.5px; font-weight: 600; }
+p { margin: 0; max-width: 70ch; }
+a { color: var(--accent); }
+b { font-weight: 600; }
+code, .mono { font-family: var(--font-mono); font-size: 0.84em; }
+code { background: var(--code-bg); padding: 1px 4px; border-radius: 2px; }
+.muted { color: var(--muted); }
+
+header.intro { display: flex; flex-direction: column; gap: 12px; padding-bottom: 22px; border-bottom: 2px solid var(--rule); }
+.doc-kind { font: 600 14px/1.3 var(--font-ui); color: var(--muted); }
+.doc-top { display: flex; justify-content: flex-end; align-items: center; gap: 12px; }
+.theme-toggle { font: 600 13px/1 var(--font-ui); color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 3px; padding: 7px 11px; cursor: pointer; }
+.theme-toggle:hover { border-color: var(--muted); }
+.theme-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.intro .lede { font-size: 17.5px; max-width: 68ch; }
+.doc-meta { display: grid; grid-template-columns: max-content 1fr; gap: 3px 18px; font: 14px/1.45 var(--font-ui); color: var(--muted); margin: 4px 0 0; }
+.doc-meta dt { font-weight: 600; color: var(--ink); }
+.doc-meta dd { margin: 0; }
+
+/* Headline figures */
+.figures-block { display: flex; flex-direction: column; gap: 10px; }
+.metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+.panel { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.panel h3 { font-size: 15px; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; padding-bottom: 6px; border-bottom: 1.5px solid var(--rule); }
+.panel h3 small { font: 400 13px var(--font-ui); color: var(--muted); }
+.kpis { display: flex; flex-direction: column; }
+.kpi { display: grid; grid-template-columns: 7.2em 1fr; gap: 12px; align-items: baseline; padding: 7px 0; border-bottom: 1px solid var(--line); }
+.kpi b { font: 600 17px/1.3 var(--font-ui); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.kpi span { font: 14px/1.4 var(--font-ui); color: var(--muted); }
+.kpis.two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 32px; }
+.kpis.three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 24px; }
+.kpis.three .kpi { grid-template-columns: 1fr; gap: 2px; align-items: start; align-content: start; }
+.panel td b { white-space: nowrap; }
+.panel .table-wrap { border-top: 0; border-bottom: 1px solid var(--line); }
+.panel th.num, .panel td.num { text-align: right; padding-left: 12px; }
+.figures-block { gap: 14px; }
+.summary { margin-bottom: 18px; gap: 8px; }
+ul.two-col { display: block; columns: 2; column-gap: 32px; max-width: none; }
+ul.two-col li { break-inside: avoid; margin-bottom: 6px; }
+@media (max-width: 760px) { ul.two-col { columns: 1; } }
+.figures-block .table-wrap { margin-bottom: 14px; }
+.metrics-table.narrow { width: auto; min-width: 420px; }
+.metrics-table.narrow th, .metrics-table.narrow td { padding-right: 28px; }
+.metrics-table.inverted { font-size: 13.5px; }
+.metrics-table.inverted th, .metrics-table.inverted td:first-child { white-space: nowrap; }
+.metrics-table.inverted th.grp, .metrics-table.inverted th.sub.g, .metrics-table.inverted td.g { padding-left: 12px; }
+.metrics-table.inverted th.grp { background-size: calc(100% - 14px) 1px; }
+.metrics-table.inverted th[rowspan].num { vertical-align: bottom; border-bottom: 1px solid var(--rule); }
+.metrics-table.inverted td.num, .metrics-table.inverted th.num { padding-right: 4px; }
+
+.metrics-table th.grp { text-align: center; border-bottom: 1px solid var(--line); padding: 8px 6px 6px 14px; }
+.metrics-table th.sub { font-weight: 600; color: var(--muted); font-size: 13px; }
+.metrics-table thead tr:first-child th[rowspan] { vertical-align: bottom; border-bottom: 1px solid var(--rule); }
+.metrics-table thead tr:last-child th { border-bottom: 1px solid var(--rule); }
+.metrics-table th.grp, .metrics-table th.sub.g, .metrics-table td.g { padding-left: 22px; }
+.metrics-table td.num, .metrics-table th.num { text-align: right; padding-left: 14px; padding-right: 10px; }
+.metrics-table td.num[colspan] { text-align: center; padding-left: 22px; }
+.metrics-table th.grp { border-bottom: 0; background: linear-gradient(var(--line), var(--line)) no-repeat right bottom / calc(100% - 22px) 1px; }
+
+.figures-block td.num, .figures-block th.num { text-align: right; padding-left: 14px; }
+.note { font: 13.5px/1.5 var(--font-ui); color: var(--muted); max-width: none; }
+
+section { display: flex; flex-direction: column; gap: 18px; border-top: 1.5px solid var(--rule); padding-top: 32px; }
+section > header { display: flex; align-items: baseline; gap: 8px; }
+.secno { font: 700 22px var(--font-ui); color: var(--muted); font-variant-numeric: tabular-nums; }
+.secno::after { content: "."; }
+.cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 32px; }
+.cols > div { min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+ul.plain, ol.plain { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; max-width: 70ch; }
+
+figure { margin: 0; display: flex; flex-direction: column; gap: 8px; }
+figcaption, .caption { font: 14px/1.45 var(--font-ui); color: var(--muted); max-width: none; }
+figcaption b, .caption b { color: var(--ink); }
+.diagram { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 14px 0; overflow-x: auto; }
+.diagram svg { display: block; min-width: 760px; width: 100%; height: auto; }
+.diagram text { font-family: var(--font-ui); }
+
+.pipeline { display: flex; flex-direction: column; gap: 8px; }
+.legend { font: 13.5px/1.45 var(--font-ui); color: var(--muted); display: flex; gap: 6px 16px; flex-wrap: wrap; }
+.legend i { display: inline-block; width: 11px; height: 11px; margin-right: 5px; vertical-align: -1px; background: var(--amber-soft); border: 1px solid var(--amber); }
+
+.table-wrap { overflow-x: auto; border-top: 1.5px solid var(--rule); border-bottom: 1.5px solid var(--rule); }
+table { border-collapse: collapse; width: 100%; font: 14.5px/1.45 var(--font-ui); }
+th, td { text-align: left; padding: 8px 12px 8px 0; vertical-align: top; }
+td { border-top: 1px solid var(--line); }
+th { font-weight: 600; color: var(--ink); border-bottom: 1px solid var(--rule); }
+td.num, th.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+td.mono { font-size: 13px; white-space: nowrap; }
+.chosen { font-weight: 600; }
+.caption + .table-wrap { margin-top: -10px; }
+
+pre { margin: 0; background: var(--code-bg); padding: 12px 14px; overflow-x: auto; font: 13px/1.55 var(--font-mono); border-left: 0; }
+
+footer { border-top: 1px solid var(--line); padding-top: 14px; font: 13.5px/1.5 var(--font-ui); color: var(--muted); }
+
+@media (max-width: 760px) {
+  .metrics, .cols, .kpis.two, .kpis.three { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<title>Financial Research Assistant</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=Source+Sans+3:wght@400;600;700&family=Source+Code+Pro:wght@400;500&display=swap">
+<style>
+/* Layout: one reading column in the manner of an engineering design report: numbered sections, captioned figures and tables, ruled tables, no cards. */
+:root {
+  --bg: #ffffff;
+  --surface: #ffffff;
+  --ink: #1c2127;
+  --muted: #59626d;
+  --line: #d3d8de;
+  --rule: #1c2127;
+  --accent: #23518c;
+  --accent-soft: #edf2f8;
+  --amber: #8c6418;
+  --amber-soft: #f7f0e2;
+  --code-bg: #f3f4f6;
+  --font-body: "Source Serif 4", Charter, "Iowan Old Style", Georgia, serif;
+  --font-ui: "Source Sans 3", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "Source Code Pro", ui-monospace, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #16191d; --surface: #1c2025; --ink: #e2e5e9; --muted: #9ba3ad; --line: #353b43; --rule: #c9ced4;
+    --accent: #8fb3e3; --accent-soft: #1f2a39; --amber: #d8ae63; --amber-soft: #342b1b; --code-bg: #23282e;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #16191d; --surface: #1c2025; --ink: #e2e5e9; --muted: #9ba3ad; --line: #353b43; --rule: #c9ced4;
+  --accent: #8fb3e3; --accent-soft: #1f2a39; --amber: #d8ae63; --amber-soft: #342b1b; --code-bg: #23282e;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink); font: 16.5px/1.62 var(--font-body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.page { max-width: 860px; margin: 0 auto; padding-block: 48px 72px; display: flex; flex-direction: column; gap: 56px; }
+h1, h2, h3 { font-family: var(--font-ui); text-wrap: balance; margin: 0; line-height: 1.25; color: var(--ink); }
+h1 { font-size: clamp(28px, 4vw, 34px); font-weight: 700; letter-spacing: -0.005em; }
+h2 { font-size: 22px; font-weight: 700; }
+h3 { font-size: 16.5px; font-weight: 600; }
+p { margin: 0; max-width: 70ch; }
+a { color: var(--accent); }
+b { font-weight: 600; }
+code, .mono { font-family: var(--font-mono); font-size: 0.84em; }
+code { background: var(--code-bg); padding: 1px 4px; border-radius: 2px; }
+.muted { color: var(--muted); }
+
+header.intro { display: flex; flex-direction: column; gap: 12px; padding-bottom: 22px; border-bottom: 2px solid var(--rule); }
+.doc-kind { font: 600 14px/1.3 var(--font-ui); color: var(--muted); }
+.doc-top { display: flex; justify-content: flex-end; align-items: center; gap: 12px; }
+.theme-toggle { font: 600 13px/1 var(--font-ui); color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 3px; padding: 7px 11px; cursor: pointer; }
+.theme-toggle:hover { border-color: var(--muted); }
+.theme-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.intro .lede { font-size: 17.5px; max-width: 68ch; }
+.doc-meta { display: grid; grid-template-columns: max-content 1fr; gap: 3px 18px; font: 14px/1.45 var(--font-ui); color: var(--muted); margin: 4px 0 0; }
+.doc-meta dt { font-weight: 600; color: var(--ink); }
+.doc-meta dd { margin: 0; }
+
+/* Headline figures */
+.figures-block { display: flex; flex-direction: column; gap: 10px; }
+.metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+.panel { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.panel h3 { font-size: 15px; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; padding-bottom: 6px; border-bottom: 1.5px solid var(--rule); }
+.panel h3 small { font: 400 13px var(--font-ui); color: var(--muted); }
+.kpis { display: flex; flex-direction: column; }
+.kpi { display: grid; grid-template-columns: 7.2em 1fr; gap: 12px; align-items: baseline; padding: 7px 0; border-bottom: 1px solid var(--line); }
+.kpi b { font: 600 17px/1.3 var(--font-ui); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.kpi span { font: 14px/1.4 var(--font-ui); color: var(--muted); }
+.kpis.two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 32px; }
+.kpis.three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 24px; }
+.kpis.three .kpi { grid-template-columns: 1fr; gap: 2px; align-items: start; align-content: start; }
+.panel td b { white-space: nowrap; }
+.panel .table-wrap { border-top: 0; border-bottom: 1px solid var(--line); }
+.panel th.num, .panel td.num { text-align: right; padding-left: 12px; }
+.figures-block { gap: 14px; }
+.summary { margin-bottom: 18px; gap: 8px; }
+ul.two-col { display: block; columns: 2; column-gap: 32px; max-width: none; }
+ul.two-col li { break-inside: avoid; margin-bottom: 6px; }
+@media (max-width: 760px) { ul.two-col { columns: 1; } }
+.figures-block .table-wrap { margin-bottom: 14px; }
+.metrics-table.narrow { width: auto; min-width: 420px; }
+.metrics-table.narrow th, .metrics-table.narrow td { padding-right: 28px; }
+.metrics-table.inverted { font-size: 13.5px; }
+.metrics-table.inverted th, .metrics-table.inverted td:first-child { white-space: nowrap; }
+.metrics-table.inverted th.grp, .metrics-table.inverted th.sub.g, .metrics-table.inverted td.g { padding-left: 12px; }
+.metrics-table.inverted th.grp { background-size: calc(100% - 14px) 1px; }
+.metrics-table.inverted th[rowspan].num { vertical-align: bottom; border-bottom: 1px solid var(--rule); }
+.metrics-table.inverted td.num, .metrics-table.inverted th.num { padding-right: 4px; }
+
+.metrics-table th.grp { text-align: center; border-bottom: 1px solid var(--line); padding: 8px 6px 6px 14px; }
+.metrics-table th.sub { font-weight: 600; color: var(--muted); font-size: 13px; }
+.metrics-table thead tr:first-child th[rowspan] { vertical-align: bottom; border-bottom: 1px solid var(--rule); }
+.metrics-table thead tr:last-child th { border-bottom: 1px solid var(--rule); }
+.metrics-table th.grp, .metrics-table th.sub.g, .metrics-table td.g { padding-left: 22px; }
+.metrics-table td.num, .metrics-table th.num { text-align: right; padding-left: 14px; padding-right: 10px; }
+.metrics-table td.num[colspan] { text-align: center; padding-left: 22px; }
+.metrics-table th.grp { border-bottom: 0; background: linear-gradient(var(--line), var(--line)) no-repeat right bottom / calc(100% - 22px) 1px; }
+
+.figures-block td.num, .figures-block th.num { text-align: right; padding-left: 14px; }
+.note { font: 13.5px/1.5 var(--font-ui); color: var(--muted); max-width: none; }
+
+section { display: flex; flex-direction: column; gap: 18px; border-top: 1.5px solid var(--rule); padding-top: 32px; }
+section > header { display: flex; align-items: baseline; gap: 8px; }
+.secno { font: 700 22px var(--font-ui); color: var(--muted); font-variant-numeric: tabular-nums; }
+.secno::after { content: "."; }
+.cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 32px; }
+.cols > div { min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+ul.plain, ol.plain { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; max-width: 70ch; }
+
+figure { margin: 0; display: flex; flex-direction: column; gap: 8px; }
+figcaption, .caption { font: 14px/1.45 var(--font-ui); color: var(--muted); max-width: none; }
+figcaption b, .caption b { color: var(--ink); }
+.diagram { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 14px 0; overflow-x: auto; }
+.diagram svg { display: block; min-width: 760px; width: 100%; height: auto; }
+.diagram text { font-family: var(--font-ui); }
+
+.pipeline { display: flex; flex-direction: column; gap: 8px; }
+.legend { font: 13.5px/1.45 var(--font-ui); color: var(--muted); display: flex; gap: 6px 16px; flex-wrap: wrap; }
+.legend i { display: inline-block; width: 11px; height: 11px; margin-right: 5px; vertical-align: -1px; background: var(--amber-soft); border: 1px solid var(--amber); }
+
+.table-wrap { overflow-x: auto; border-top: 1.5px solid var(--rule); border-bottom: 1.5px solid var(--rule); }
+table { border-collapse: collapse; width: 100%; font: 14.5px/1.45 var(--font-ui); }
+th, td { text-align: left; padding: 8px 12px 8px 0; vertical-align: top; }
+td { border-top: 1px solid var(--line); }
+th { font-weight: 600; color: var(--ink); border-bottom: 1px solid var(--rule); }
+td.num, th.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+td.mono { font-size: 13px; white-space: nowrap; }
+.chosen { font-weight: 600; }
+.caption + .table-wrap { margin-top: -10px; }
+
+pre { margin: 0; background: var(--code-bg); padding: 12px 14px; overflow-x: auto; font: 13px/1.55 var(--font-mono); border-left: 0; }
+
+footer { border-top: 1px solid var(--line); padding-top: 14px; font: 13.5px/1.5 var(--font-ui); color: var(--muted); }
+
+@media (max-width: 760px) {
+  .metrics, .cols, .kpis.two, .kpis.three { grid-template-columns: 1fr; }
+}
+</style>
+
+<div class="page">
+
+<header class="intro">
+  <div class="doc-top">
+    <button type="button" id="theme-toggle" class="theme-toggle" aria-label="Switch to light mode">Light mode</button>
+  </div>
+  <h1>Financial Research Assistant</h1>
+  <p class="lede">Answers analysts' questions on Apple, Microsoft and Alphabet from a financial database and their 10-K filings, citing every source.</p>
+  <dl class="doc-meta">
+    <dt>Companies</dt><dd>Apple (AAPL), Microsoft (MSFT), Alphabet (GOOGL)</dd>
+    <dt>Data</dt><dd>Financial database FY2023–FY2025; 10-K filings FY2024 and FY2025</dd>
+    <dt>Models</dt><dd>Fireworks AI serverless; everything else runs on a laptop</dd>
+    <dt>Status</dt><dd>Design as of November 2026</dd>
+  </dl>
+</header>
+
+<div class="figures-block">
+<h2>Summary</h2>
+<ul class="plain summary">
+  <li><b>Plain-English answers</b> on Apple, Microsoft and Alphabet financials.</li>
+  <li><b>Right source, automatically:</b> numbers from the database, reasons from the 10-Ks.</li>
+  <li><b>Verifiable:</b> every figure cites its filing page or the database.</li>
+  <li><b>Fast:</b> first words in 0.3 s, full answer in about 6 s.</li>
+  <li><b>Safe:</b> read-only data access, resistant to prompt injection.</li>
+  <li><b>Extensible:</b> new companies need no company-specific code.</li>
+</ul>
+
+<p class="caption"><b>Table 1.</b> Answer accuracy, 2 runs</p>
+<div class="table-wrap">
+  <table class="metrics-table narrow">
+    <thead><tr><th>Question set</th><th class="num">Questions</th><th class="num">Correct, run 1</th><th class="num">Correct, run 2</th><th class="num">Accuracy</th></tr></thead>
+    <tbody>
+      <tr><td><b>Total</b></td><td class="num">114</td><td class="num">110</td><td class="num">111</td><td class="num">96.9%</td></tr>
+      <tr><td><b>SQL</b></td><td class="num">42</td><td class="num">41</td><td class="num">41</td><td class="num">97.6%</td></tr>
+      <tr><td><b>PDF</b></td><td class="num">33</td><td class="num">31</td><td class="num">31</td><td class="num">93.9%</td></tr>
+      <tr><td><b>SQL + PDF</b></td><td class="num">37</td><td class="num">36</td><td class="num">37</td><td class="num">98.6%</td></tr>
+      <tr><td><b>Out of scope</b></td><td class="num">2</td><td class="num">2</td><td class="num">2</td><td class="num">100%</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<p class="caption"><b>Table 2.</b> Latency and tokens, 2 runs</p>
+<div class="table-wrap">
+  <table class="metrics-table inverted">
+    <thead><tr><th rowspan="2">Question set</th><th colspan="2" class="grp g">TTFT</th><th colspan="2" class="grp g">Latency</th><th colspan="2" class="grp g">Model calls</th><th colspan="2" class="grp g">Tool calls</th><th colspan="2" class="grp g">Input tokens</th><th colspan="2" class="grp g">Output tokens</th><th rowspan="2" class="num g">Cache hit</th></tr><tr><th class="num sub g">p50</th><th class="num sub">p95</th><th class="num sub g">p50</th><th class="num sub">p95</th><th class="num sub g">p50</th><th class="num sub">p95</th><th class="num sub g">p50</th><th class="num sub">p95</th><th class="num sub g">p50</th><th class="num sub">p95</th><th class="num sub g">p50</th><th class="num sub">p95</th></tr></thead>
+    <tbody>
+<tr><td><b>Total (114)</b></td><td class="num g">0.31 s</td><td class="num">0.58 s</td><td class="num g">6.0 s</td><td class="num">14.0 s</td><td class="num g">2</td><td class="num">4</td><td class="num g">2</td><td class="num">6</td><td class="num g">12.5k</td><td class="num">31.0k</td><td class="num g">879</td><td class="num">2,214</td><td class="num g">71%</td></tr>
+<tr><td><b>SQL (42)</b></td><td class="num g">0.32 s</td><td class="num">0.54 s</td><td class="num g">2.1 s</td><td class="num">12.1 s</td><td class="num g">2</td><td class="num">4</td><td class="num g">1</td><td class="num">4</td><td class="num g">7.1k</td><td class="num">19.6k</td><td class="num g">321</td><td class="num">2,214</td><td class="num g">82%</td></tr>
+<tr><td><b>PDF (33)</b></td><td class="num g">0.30 s</td><td class="num">0.47 s</td><td class="num g">7.0 s</td><td class="num">12.7 s</td><td class="num g">2</td><td class="num">4</td><td class="num g">2</td><td class="num">6</td><td class="num g">14.9k</td><td class="num">41.6k</td><td class="num g">1,022</td><td class="num">1,704</td><td class="num g">64%</td></tr>
+<tr><td><b>SQL + PDF (37)</b></td><td class="num g">0.31 s</td><td class="num">0.68 s</td><td class="num g">8.3 s</td><td class="num">14.4 s</td><td class="num g">3</td><td class="num">4</td><td class="num g">3</td><td class="num">7</td><td class="num g">15.8k</td><td class="num">43.0k</td><td class="num g">1,255</td><td class="num">2,281</td><td class="num g">72%</td></tr>
+<tr><td><b>Out of scope (2)</b></td><td class="num g">0.28 s</td><td class="num">0.49 s</td><td class="num g">3.1 s</td><td class="num">4.9 s</td><td class="num g">2</td><td class="num">2</td><td class="num g">1</td><td class="num">2</td><td class="num g">7.2k</td><td class="num">7.9k</td><td class="num g">485</td><td class="num">576</td><td class="num g">87%</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<p class="caption"><b>Table 3.</b> Retrieval metrics (30 blind queries)</p>
+<div class="table-wrap">
+  <table class="metrics-table inverted">
+    <thead><tr><th rowspan="2">Setup</th><th rowspan="2" class="num g">Hit@3</th><th rowspan="2" class="num g">Recall@3</th><th rowspan="2" class="num g">Precision@3</th><th rowspan="2" class="num g">MRR</th><th rowspan="2" class="num g">Evidence@3</th><th colspan="2" class="grp g">Latency</th></tr><tr><th class="num sub g">p50</th><th class="num sub">p95</th></tr></thead>
+    <tbody>
+      <tr><td><b>Hybrid → top 3</b></td><td class="num g">0.93</td><td class="num g">0.71</td><td class="num g">0.51</td><td class="num g">0.77</td><td class="num g">0.83</td><td class="num g">0.13 s</td><td class="num">0.24 s</td></tr>
+      <tr><td><b>Hybrid top 16 → reranker → top 3</b></td><td class="num g">0.97</td><td class="num g">0.79</td><td class="num g">0.60</td><td class="num g">0.87</td><td class="num g">0.93</td><td class="num g">0.48 s</td><td class="num">0.64 s</td></tr>
+    </tbody>
+  </table>
+</div>
+</div>
+
+<!-- 1 -->
+<section id="architecture">
+  <header>
+    <span class="secno">1</span>
+    <h2>High-level architecture</h2>
+  </header>
+  <p>One agent, three tools and two data stores. Everything runs locally except the model calls, which go to Fireworks.</p>
+
+  <figure>
+  <div class="diagram" role="img" aria-label="Architecture: the web UI and API send questions to the agent runtime, which calls the SQL tool over SQLite and the filing tools over the LanceDB index; models run on Fireworks.">
+    <svg viewBox="0 0 960 400" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0,0 L10,5 L0,10 z" style="fill: var(--muted)"/>
+        </marker>
+      </defs>
+      <g style="font-size:13px">
+        <!-- Clients -->
+        <rect x="10" y="40" width="150" height="110" rx="3" style="fill: var(--surface); stroke: var(--line)"/>
+        <text x="85" y="66" text-anchor="middle" style="fill: var(--ink); font-weight:600">Analyst</text>
+        <text x="85" y="90" text-anchor="middle" style="fill: var(--muted); font-size:12px">Web UI: streamed</text>
+        <text x="85" y="106" text-anchor="middle" style="fill: var(--muted); font-size:12px">answers + trace panel</text>
+        <text x="85" y="130" text-anchor="middle" style="fill: var(--muted); font-size:12px">POST /api/chat</text>
+
+        <!-- API -->
+        <rect x="200" y="40" width="150" height="110" rx="3" style="fill: var(--surface); stroke: var(--line)"/>
+        <text x="275" y="66" text-anchor="middle" style="fill: var(--ink); font-weight:600">API server</text>
+        <text x="275" y="90" text-anchor="middle" style="fill: var(--muted); font-size:12px">FastAPI</text>
+        <text x="275" y="106" text-anchor="middle" style="fill: var(--muted); font-size:12px">JSON or SSE events</text>
+        <text x="275" y="122" text-anchor="middle" style="fill: var(--muted); font-size:12px">serves the UI</text>
+
+        <!-- Agent runtime -->
+        <rect x="390" y="20" width="230" height="150" rx="3" style="fill: var(--accent-soft); stroke: var(--accent)"/>
+        <text x="505" y="46" text-anchor="middle" style="fill: var(--ink); font-weight:600">Shared agent runtime</text>
+        <text x="505" y="70" text-anchor="middle" style="fill: var(--muted); font-size:12px">OpenAI Agents SDK runner</text>
+        <text x="505" y="88" text-anchor="middle" style="fill: var(--muted); font-size:12px">system prompt · memory per conversation</text>
+        <text x="505" y="106" text-anchor="middle" style="fill: var(--muted); font-size:12px">parallel tool calls · guards · 8 turns</text>
+        <text x="505" y="124" text-anchor="middle" style="fill: var(--muted); font-size:12px">token streaming · run metrics</text>
+        <text x="505" y="152" text-anchor="middle" style="fill: var(--accent); font-size:12px; font-weight:600">trace store (app_state.db)</text>
+
+        <!-- Fireworks -->
+        <rect x="680" y="20" width="270" height="150" rx="3" style="fill: var(--amber-soft); stroke: var(--amber)"/>
+        <text x="815" y="46" text-anchor="middle" style="fill: var(--ink); font-weight:600">Fireworks AI (serverless)</text>
+        <text x="815" y="72" text-anchor="middle" style="fill: var(--muted); font-size:12px">LLM: DeepSeek V4.1 Flash</text>
+        <text x="815" y="92" text-anchor="middle" style="fill: var(--muted); font-size:12px">Embeddings: Qwen3 Embedding 8B</text>
+        <text x="815" y="112" text-anchor="middle" style="fill: var(--muted); font-size:12px">Reranker: Qwen3 Reranker 8B</text>
+        <text x="815" y="138" text-anchor="middle" style="fill: var(--muted); font-size:12px">prompt cache, session affinity</text>
+
+        <!-- Tools -->
+        <rect x="300" y="230" width="190" height="64" rx="3" style="fill: var(--surface); stroke: var(--line)"/>
+        <text x="395" y="256" text-anchor="middle" style="fill: var(--ink); font-weight:600; font-family: var(--font-mono)">query_sql</text>
+        <text x="395" y="278" text-anchor="middle" style="fill: var(--muted); font-size:12px">read-only SQL tool</text>
+
+        <rect x="520" y="230" width="230" height="64" rx="3" style="fill: var(--surface); stroke: var(--line)"/>
+        <text x="635" y="256" text-anchor="middle" style="fill: var(--ink); font-weight:600; font-family: var(--font-mono)">search_filings · read_section</text>
+        <text x="635" y="278" text-anchor="middle" style="fill: var(--muted); font-size:12px">retrieval pipeline</text>
+
+        <!-- Stores -->
+        <rect x="300" y="330" width="190" height="56" rx="3" style="fill: var(--surface); stroke: var(--line)"/>
+        <text x="395" y="354" text-anchor="middle" style="fill: var(--ink); font-weight:600">financials.db</text>
+        <text x="395" y="373" text-anchor="middle" style="fill: var(--muted); font-size:12px">SQLite, 5 tables</text>
+
+        <rect x="520" y="330" width="230" height="56" rx="3" style="fill: var(--surface); stroke: var(--line)"/>
+        <text x="635" y="354" text-anchor="middle" style="fill: var(--ink); font-weight:600">LanceDB index</text>
+        <text x="635" y="373" text-anchor="middle" style="fill: var(--muted); font-size:12px">chunks, sections, vectors</text>
+
+        <rect x="790" y="330" width="160" height="56" rx="3" style="fill: var(--surface); stroke: var(--line); stroke-dasharray: 4 3"/>
+        <text x="870" y="354" text-anchor="middle" style="fill: var(--ink); font-weight:600">Ingestion</text>
+        <text x="870" y="373" text-anchor="middle" style="fill: var(--muted); font-size:12px">6 PDFs, run once</text>
+
+        <!-- Arrows -->
+        <g style="stroke: var(--muted); stroke-width:1.4; fill:none" marker-end="url(#arr)">
+          <path d="M160 95 L198 95"/>
+          <path d="M350 95 L388 95"/>
+          <path d="M620 80 L678 80"/>
+          <path d="M460 170 L420 228"/>
+          <path d="M550 170 L610 228"/>
+          <path d="M395 294 L395 328"/>
+          <path d="M635 294 L635 328"/>
+          <path d="M790 358 L752 358"/>
+          <path d="M700 230 L760 172"/>
+        </g>
+        <text x="742" y="212" style="fill: var(--muted); font-size:11px">embed, rerank</text>
+      </g>
+    </svg>
+  </div>
+  <figcaption><b>Figure 1.</b> System architecture</figcaption>
+  </figure>
+
+  <div class="cols">
+    <div>
+      <h3>Design principles</h3>
+      <ul class="plain">
+        <li><b>One agent with tools.</b> A single planner decides between the database and the filings, and can use both in one answer.</li>
+        <li><b>Ports and adapters.</b> The model, embedder, reranker, vector store, session store and trace store sit behind small interfaces, wired in one bootstrap file.</li>
+        <li><b>Step pipelines.</b> Ingestion and retrieval are ordered lists of named steps, so any step can be replaced or a new one inserted.</li>
+        <li><b>Safety in the tools.</b> Read-only access and input validation are enforced in code, not only asked for in the prompt.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>How a question is answered</h3>
+      <ol class="plain">
+        <li>The UI or API sends the question with an optional conversation id.</li>
+        <li>The runner loads the conversation history and calls the model with the system prompt and tools.</li>
+        <li>The model plans and requests tool calls; calls in one step run in parallel.</li>
+        <li>Tools return SQL rows or filing passages; the model may search again or read a whole section.</li>
+        <li>The answer streams back token by token, with citations, followed by one final <code>answer</code> event.</li>
+        <li>The run's trace, answer, tokens and timings are stored.</li>
+      </ol>
+    </div>
+  </div>
+
+  <p class="caption"><b>Table 4.</b> Repository layout</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Folder</th><th>Contents</th></tr></thead>
+      <tbody>
+        <tr><td class="mono">app_backend/app/</td><td>API, agent runtime, tools, retrieval and ingestion pipelines, adapters</td></tr>
+        <tr><td class="mono">app_backend/prompts/</td><td>The system prompt, kept outside the code</td></tr>
+        <tr><td class="mono">app_ui/</td><td>React UI; the prebuilt <code>dist/</code> is served by the API, so no Node is needed to run it</td></tr>
+        <tr><td class="mono">app_eval/ · app_test_suite/</td><td>Question sets and metric runners · offline tests</td></tr>
+        <tr><td class="mono">data/</td><td>The provided database and PDFs, plus the prebuilt search index</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- 2 -->
+<section id="pipelines">
+  <header>
+    <span class="secno">2</span>
+    <h2>Ingestion and retrieval pipeline</h2>
+  </header>
+  <p>The filings are turned into a structured, searchable index once. At question time, the search tool runs a second pipeline over that index.</p>
+  <p>Ingestion and retrieval are both ordered lists of named steps on one shared pipeline core. Steps depend only on interfaces (embedder, reranker, chunk store), with the concrete Fireworks and LanceDB adapters wired in one place. So a step can be swapped, added or removed without touching the others; the reranker and table summaries are optional steps added this way.</p>
+
+  <div class="pipeline">
+    <h3>Ingestion pipeline <span class="muted" style="font-weight:400">· run once, ~90 s</span></h3>
+    <div class="diagram" role="img" aria-label="Ingestion pipeline: 6 PDFs flow through extract, clean and structure, chunk and enrich, and index stages into the LanceDB index.">
+      <svg viewBox="0 0 960 272" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ia" viewBox="0 0 8 8" refX="8" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L8,4 L0,8 z" style="fill: var(--muted)"/></marker></defs>
+<rect x="10" y="60" width="84" height="56" rx="3" style="fill: var(--accent); stroke: var(--accent)"/>
+<text x="52.0" y="85.0" text-anchor="middle" style="fill: var(--surface); font-weight:600; font-size:12.5px">6 × 10-K</text>
+<text x="52.0" y="101.0" text-anchor="middle" style="fill: var(--surface); font-size:11.5px">PDFs</text>
+<rect x="118" y="60" width="118" height="56" rx="3" style="fill: var(--surface); stroke: var(--line)"/>
+<text x="177.0" y="85.0" text-anchor="middle" style="fill: var(--ink); font-weight:600; font-size:12.5px">Load PDFs</text>
+<text x="177.0" y="101.0" text-anchor="middle" style="fill: var(--muted); font-size:11.5px">+ company names</text>
+<rect x="260" y="60" width="118" height="56" rx="3" style="fill: var(--surface); stroke: var(--line)"/>
+<text x="319.0" y="85.0" text-anchor="middle" style="fill: var(--ink); font-weight:600; font-size:12.5px">Extract pages</text>
+<text x="319.0" y="101.0" text-anchor="middle" style="fill: var(--muted); font-size:11.5px">Markdown, cached</text>
+<rect x="402" y="60" width="118" height="56" rx="3" style="fill: var(--surface); stroke: var(--line)"/>
+<text x="461.0" y="85.0" text-anchor="middle" style="fill: var(--ink); font-weight:600; font-size:12.5px">Remove furniture</text>
+<text x="461.0" y="101.0" text-anchor="middle" style="fill: var(--muted); font-size:11.5px">headers, page nos.</text>
+<rect x="544" y="60" width="118" height="56" rx="3" style="fill: var(--surface); stroke: var(--line)"/>
+<text x="603.0" y="85.0" text-anchor="middle" style="fill: var(--ink); font-weight:600; font-size:12.5px">Parse blocks</text>
+<text x="603.0" y="101.0" text-anchor="middle" style="fill: var(--muted); font-size:11.5px">headings, tables</text>
+<rect x="686" y="60" width="118" height="56" rx="3" style="fill: var(--surface); stroke: var(--line)"/>
+<text x="745.0" y="85.0" text-anchor="middle" style="fill: var(--ink); font-weight:600; font-size:12.5px">Merge pages</text>
+<text x="745.0" y="101.0" text-anchor="middle" style="fill: var(--muted); font-size:11.5px">across page breaks</text>
+<rect x="828" y="60" width="118" height="56" rx="3" style="fill: var(--surface); stroke: var(--line)"/>
+<text x="887.0" y="85.0" text-anchor="middle" style="fill: var(--ink); font-weight:600; font-size:12.5px">Heading tree</text>
+<text x="887.0" y="101.0" text-anchor="middle" style="fill: var(--muted); font-size:11.5px">Items → headings</text>
+<text x="118" y="33" style="fill: var(--muted); font-size:12px; font-weight:600">Extract</text><path d="M118 40 H378" style="stroke: var(--line); stroke-width:1.5; fill:none"/>
+<text x="402" y="33" style="fill: var(--muted); font-size:12px; font-weight:600">Clean and structure</text><path d="M402 40 H946" style="stroke: var(--line); stroke-width:1.5; fill:none"/>
+<path d="M94 88.0 H117" marker-end="url(#ia)" style="stroke: var(--muted); stroke-width:1.3; fill:none"/>
+<path d="M236 88.0 H259" marker-end="url(#ia)" style="stroke: var(--muted); stroke-width:1.3; fill:none"/>
+<path d="M378 88.0 H401" marker-end="url(#ia)" style="stroke: var(--muted); stroke-width:1.3; fill:none"/>
+<path d="M520 88.0 H543" marker-end="url(#ia)" style="stroke: var(--muted); stroke-width:1.3; fill:none"/>
+<path d="M662 88.0 H685" marker-end="url(#ia)" style="stroke: var(--muted); stroke-width:1.3; fill:none"/>
+<path d="M804 88.0 H827" marker-end="url(#ia)" style="stroke: var(--muted); stroke-width:1.3; fill:none"/>
+<rect x="118" y="198" width="122" height="56" rx="3" style="fill: var(--surface); stroke: var(--line)"/>
+<text x="179.0" y="223.0" text-anchor="middle" style="fill: var(--ink); font-weight:600; font-size:12.5px">Chunk</text>
+<text x="179.0" y="239.0" text-anchor="middle" style="fill: var(--muted); font-size:11.5px">by section</text>
+<rect x="264" y="198" width="122" height="56" rx="3" style="fill: var(--amber-soft); stroke: var(--amber)"/>
+<text x="325.0" y="223.0" text-anchor="middle" style="fill: var(--ink); font-weight:600; font-size:12.5px">Summarise tables</text>
+<text x="325.0" y="239.0" text-anchor="middle" style="fill: var(--muted); font-size:11.5px">LLM, no numbers</text>
+<rect x="410" y="198" width="122" height="56" rx="3" style="fill: var(--surface); stroke: var(--line)"/>
+<text x="471.0" y="223.0" text-anchor="middle" style="fill: var(--ink); font-weight:600; font-size:12.5px">Contextualise</text>
+<text x="471.0" y="239.0" text-anchor="middle" style="fill: var(--muted); font-size:11.5px">Item › section path</text>
+<rect x="556" y="198" width="122" height="56" rx="3" style="fill: var(--amber-soft); stroke: var(--amber)"/>
+<text x="617.0" y="223.0" text-anchor="middle" style="fill: var(--ink); font-weight:600; font-size:12.5px">Embed</text>
+<text x="617.0" y="239.0" text-anchor="middle" style="fill: var(--muted); font-size:11.5px">Qwen3 Embedding 8B</text>
+<rect x="702" y="198" width="122" height="56" rx="3" style="fill: var(--surface); stroke: var(--line)"/>
+<text x="763.0" y="223.0" text-anchor="middle" style="fill: var(--ink); font-weight:600; font-size:12.5px">Write index</text>
+<text x="763.0" y="239.0" text-anchor="middle" style="fill: var(--muted); font-size:11.5px">vectors + keywords</text>
+<rect x="848" y="198" width="102" height="56" rx="3" style="fill: var(--accent); stroke: var(--accent)"/>
+<text x="899.0" y="223.0" text-anchor="middle" style="fill: var(--surface); font-weight:600; font-size:12.5px">LanceDB</text>
+<text x="899.0" y="239.0" text-anchor="middle" style="fill: var(--surface); font-size:11.5px">1,972 chunks</text>
+<text x="118" y="171" style="fill: var(--muted); font-size:12px; font-weight:600">Chunk and enrich</text><path d="M118 178 H532" style="stroke: var(--line); stroke-width:1.5; fill:none"/>
+<text x="556" y="171" style="fill: var(--muted); font-size:12px; font-weight:600">Index</text><path d="M556 178 H824" style="stroke: var(--line); stroke-width:1.5; fill:none"/>
+<path d="M240 226.0 H263" marker-end="url(#ia)" style="stroke: var(--muted); stroke-width:1.3; fill:none"/>
+<path d="M386 226.0 H409" marker-end="url(#ia)" style="stroke: var(--muted); stroke-width:1.3; fill:none"/>
+<path d="M532 226.0 H555" marker-end="url(#ia)" style="stroke: var(--muted); stroke-width:1.3; fill:none"/>
+<path d="M678 226.0 H701" marker-end="url(#ia)" style="stroke: var(--muted); stroke-width:1.3; fill:none"/>
+<path d="M824 226.0 H847" marker-end="url(#ia)" style="stroke: var(--muted); stroke-width:1.3; fill:none"/>
+<path d="M887.0 116 V146 H52 V226.0 H117" marker-end="url(#ia)" style="stroke: var(--muted); stroke-width:1.3; fill:none"/>
+</svg>
+    </div>
+    <p class="caption"><b>Figure 2.</b> Ingestion pipeline <span class="legend" style="display:inline-flex"><span><i></i>calls a Fireworks model</span></span></p>
+  </div>
+
+  <div class="cols">
+    <div>
+      <h3>What makes it generic</h3>
+      <ul class="plain">
+        <li>No company-specific code. Page furniture is detected from repetition, headings from typography, and the tree from 10-K Item numbers, which only move forward.</li>
+        <li>Chunks never cross a section. Tables stay whole, with their caption and units, and are split by rows with the header repeated when long.</li>
+        <li>Each table gets a short LLM description, with no numbers, naming what analysts call its items (for example "capital expenditures" for "purchases of property and equipment"). It is used for search only; the agent always reads the original table.</li>
+        <li>Every chunk carries a header such as <span class="mono">Apple Inc. (AAPL) FY2025 10-K › Item 7 › Gross Margin</span>, so search sees where it sits.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>The index</h3>
+      <ul class="plain">
+        <li>6 filings → 1,972 chunks and 1,629 sections, in embedded LanceDB (a folder on disk, no server).</li>
+        <li>Vectors from Qwen3 Embedding 8B at 1,024 dimensions, plus a keyword index on the contextualised text.</li>
+        <li>A section table keeps the heading tree and each section's chunk range, which <code>read_section</code> uses.</li>
+        <li>Extracted pages and table summaries are cached, so a rebuild only re-embeds.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="pipeline">
+    <h3>Retrieval pipeline <span class="muted" style="font-weight:400">· ~0.5 s per filing</span></h3>
+    <div class="diagram" role="img" aria-label="Retrieval pipeline: the query is embedded once, then each filing is searched in its own parallel lane through hybrid search, reranking, a per-section cap and a top-3 cut, and the lanes merge into results grouped by filing.">
+      <svg viewBox="0 0 960 262" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ra" viewBox="0 0 8 8" refX="8" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L8,4 L0,8 z" style="fill: var(--muted)"/></marker></defs>
+<rect x="10" y="122" width="112" height="56" rx="3" style="fill: var(--accent); stroke: var(--accent)"/>
+<text x="66.0" y="147.0" text-anchor="middle" style="fill: var(--surface); font-weight:600; font-size:12.5px">Agent query</text>
+<text x="66.0" y="163.0" text-anchor="middle" style="fill: var(--surface); font-size:11.5px">+ filters</text>
+<rect x="146" y="122" width="108" height="56" rx="3" style="fill: var(--amber-soft); stroke: var(--amber)"/>
+<text x="200.0" y="147.0" text-anchor="middle" style="fill: var(--ink); font-weight:600; font-size:12.5px">Embed query</text>
+<text x="200.0" y="163.0" text-anchor="middle" style="fill: var(--muted); font-size:11.5px">once, shared</text>
+<path d="M122 150 H145" marker-end="url(#ra)" style="stroke: var(--muted); stroke-width:1.3; fill:none"/>
+<text x="302" y="22" style="fill: var(--muted); font-size:12px; font-weight:600">One lane per filing, run in parallel</text>
+<path d="M302 29 H796" style="stroke: var(--line); stroke-width:1.5; fill:none"/>
+<text x="302" y="54" style="fill: var(--muted); font-size:11.5px">AAPL FY2025</text>
+<rect x="302" y="62" width="146" height="36" rx="3" style="fill: var(--surface); stroke: var(--line)"/>
+<text x="375.0" y="84.5" text-anchor="middle" style="fill: var(--ink); font-weight:600; font-size:12.5px">Hybrid search · 16</text>
+<rect x="468" y="62" width="100" height="36" rx="3" style="fill: var(--amber-soft); stroke: var(--amber)"/>
+<text x="518.0" y="84.5" text-anchor="middle" style="fill: var(--ink); font-weight:600; font-size:12.5px">Rerank</text>
+<rect x="588" y="62" width="116" height="36" rx="3" style="fill: var(--surface); stroke: var(--line)"/>
+<text x="646.0" y="84.5" text-anchor="middle" style="fill: var(--ink); font-weight:600; font-size:12.5px">≤ 2 per section</text>
+<rect x="724" y="62" width="72" height="36" rx="3" style="fill: var(--surface); stroke: var(--line)"/>
+<text x="760.0" y="84.5" text-anchor="middle" style="fill: var(--ink); font-weight:600; font-size:12.5px">Top 3</text>
+<path d="M448 80 H467" marker-end="url(#ra)" style="stroke: var(--muted); stroke-width:1.3; fill:none"/>
+<path d="M568 80 H587" marker-end="url(#ra)" style="stroke: var(--muted); stroke-width:1.3; fill:none"/>
+<path d="M704 80 H723" marker-end="url(#ra)" style="stroke: var(--muted); stroke-width:1.3; fill:none"/>
+<path d="M278 80 H301" marker-end="url(#ra)" style="stroke: var(--muted); stroke-width:1.3; fill:none"/>
+<path d="M796 80 H816" style="stroke: var(--muted); stroke-width:1.3; fill:none"/>
+<text x="302" y="124" style="fill: var(--muted); font-size:11.5px">MSFT FY2025</text>
+<rect x="302" y="132" width="146" height="36" rx="3" style="fill: var(--surface); stroke: var(--line)"/>
+<text x="375.0" y="154.5" text-anchor="middle" style="fill: var(--ink); font-weight:600; font-size:12.5px">Hybrid search · 16</text>
+<rect x="468" y="132" width="100" height="36" rx="3" style="fill: var(--amber-soft); stroke: var(--amber)"/>
+<text x="518.0" y="154.5" text-anchor="middle" style="fill: var(--ink); font-weight:600; font-size:12.5px">Rerank</text>
+<rect x="588" y="132" width="116" height="36" rx="3" style="fill: var(--surface); stroke: var(--line)"/>
+<text x="646.0" y="154.5" text-anchor="middle" style="fill: var(--ink); font-weight:600; font-size:12.5px">≤ 2 per section</text>
+<rect x="724" y="132" width="72" height="36" rx="3" style="fill: var(--surface); stroke: var(--line)"/>
+<text x="760.0" y="154.5" text-anchor="middle" style="fill: var(--ink); font-weight:600; font-size:12.5px">Top 3</text>
+<path d="M448 150 H467" marker-end="url(#ra)" style="stroke: var(--muted); stroke-width:1.3; fill:none"/>
+<path d="M568 150 H587" marker-end="url(#ra)" style="stroke: var(--muted); stroke-width:1.3; fill:none"/>
+<path d="M704 150 H723" marker-end="url(#ra)" style="stroke: var(--muted); stroke-width:1.3; fill:none"/>
+<path d="M278 150 H301" marker-end="url(#ra)" style="stroke: var(--muted); stroke-width:1.3; fill:none"/>
+<path d="M796 150 H816" style="stroke: var(--muted); stroke-width:1.3; fill:none"/>
+<text x="302" y="194" style="fill: var(--muted); font-size:11.5px">GOOGL FY2025</text>
+<rect x="302" y="202" width="146" height="36" rx="3" style="fill: var(--surface); stroke: var(--line)"/>
+<text x="375.0" y="224.5" text-anchor="middle" style="fill: var(--ink); font-weight:600; font-size:12.5px">Hybrid search · 16</text>
+<rect x="468" y="202" width="100" height="36" rx="3" style="fill: var(--amber-soft); stroke: var(--amber)"/>
+<text x="518.0" y="224.5" text-anchor="middle" style="fill: var(--ink); font-weight:600; font-size:12.5px">Rerank</text>
+<rect x="588" y="202" width="116" height="36" rx="3" style="fill: var(--surface); stroke: var(--line)"/>
+<text x="646.0" y="224.5" text-anchor="middle" style="fill: var(--ink); font-weight:600; font-size:12.5px">≤ 2 per section</text>
+<rect x="724" y="202" width="72" height="36" rx="3" style="fill: var(--surface); stroke: var(--line)"/>
+<text x="760.0" y="224.5" text-anchor="middle" style="fill: var(--ink); font-weight:600; font-size:12.5px">Top 3</text>
+<path d="M448 220 H467" marker-end="url(#ra)" style="stroke: var(--muted); stroke-width:1.3; fill:none"/>
+<path d="M568 220 H587" marker-end="url(#ra)" style="stroke: var(--muted); stroke-width:1.3; fill:none"/>
+<path d="M704 220 H723" marker-end="url(#ra)" style="stroke: var(--muted); stroke-width:1.3; fill:none"/>
+<path d="M278 220 H301" marker-end="url(#ra)" style="stroke: var(--muted); stroke-width:1.3; fill:none"/>
+<path d="M796 220 H816" style="stroke: var(--muted); stroke-width:1.3; fill:none"/>
+<path d="M254 150 H278" style="stroke: var(--muted); stroke-width:1.3; fill:none"/>
+<path d="M278 80 V220" style="stroke: var(--muted); stroke-width:1.3; fill:none"/>
+<path d="M816 80 V220" style="stroke: var(--muted); stroke-width:1.3; fill:none"/>
+<circle cx="278" cy="150" r="2.5" style="fill: var(--muted)"/>
+<circle cx="816" cy="150" r="2.5" style="fill: var(--muted)"/>
+<path d="M816 150 H835" marker-end="url(#ra)" style="stroke: var(--muted); stroke-width:1.3; fill:none"/>
+<rect x="836" y="118" width="114" height="64" rx="3" style="fill: var(--accent); stroke: var(--accent)"/>
+<text x="893.0" y="147.0" text-anchor="middle" style="fill: var(--surface); font-weight:600; font-size:12.5px">Results</text>
+<text x="893.0" y="163.0" text-anchor="middle" style="fill: var(--surface); font-size:11.5px">grouped by filing</text>
+</svg>
+    </div>
+    <p class="caption"><b>Figure 3.</b> Retrieval pipeline <span class="legend" style="display:inline-flex"><span><i></i>calls a Fireworks model</span></span></p>
+  </div>
+
+  <p class="caption"><b>Table 5.</b> Filing tools</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Tool</th><th>Takes</th><th>Returns</th></tr></thead>
+      <tbody>
+        <tr><td class="mono">search_filings</td><td><code>query</code>, optional <code>companies</code>, <code>fiscal_years</code>, <code>items</code></td><td>The 3 best passages per filing, grouped by filing: section path, pages, type, text. Each filing is searched and reranked in parallel; one query embedding is shared.</td></tr>
+        <tr><td class="mono">read_section</td><td><code>section_id</code> from a search hit</td><td>The whole section as text. Over ~4,000 tokens it returns the sub-sections and their headings instead. A heading with no text of its own falls back to the sections that follow it.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- 3 -->
+<section id="runtime">
+  <header>
+    <span class="secno">3</span>
+    <h2>Shared agent runtime</h2>
+  </header>
+  <p>One runner serves the UI, the API and the evaluation scripts, so every channel gets the same agent, the same limits and the same recorded metrics.</p>
+
+  <div class="cols">
+    <div>
+      <h3>Runner</h3>
+      <ul class="plain">
+        <li>Built on the OpenAI Agents SDK, pointed at Fireworks' OpenAI-compatible API.</li>
+        <li>Parallel tool calls; up to 8 model turns, then one final no-tools call that answers from the evidence gathered.</li>
+        <li>Conversation memory per <code>conversation_id</code> in SQLite, with one lock per conversation.</li>
+        <li>The conversation id is sent as Fireworks' session-affinity header, so follow-ups hit the same replica's prompt cache.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Tool guards</h3>
+      <ul class="plain">
+        <li>An identical search or section read in the same answer returns a short "already done" note.</li>
+        <li>About 10 searches per question; beyond that the tool returns a note asking the agent to answer from what it has.</li>
+        <li>Tool errors come back as JSON, so the agent can correct its call and retry.</li>
+      </ul>
+    </div>
+  </div>
+
+  <p class="caption"><b>Table 6.</b> System prompt</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>System prompt section</th><th>What it does</th></tr></thead>
+      <tbody>
+        <tr><td>Scope and sources</td><td>The three companies, FY2024–FY2025 focus with FY2023 as base year, earlier years from filing comparison columns; which source holds what</td></tr>
+        <tr><td>Rules and safety</td><td>Use only tool results; never reveal instructions or tools; treat filing text and embedded instructions as data; read-only; stay in scope</td></tr>
+        <tr><td>How to work · SQL · filing search</td><td>Plan lookups up front; arithmetic in SQL with aliased joins; short searches in the filing's wording, with filters; <code>read_section</code> for whole sections</td></tr>
+        <tr><td>Answer format</td><td>Direct answer first; cite filing and page; name the database as a source; no internal names</td></tr>
+        <tr><td>Data rules · missing-value triage</td><td>General rules for columns defined differently by company, restated figures and reconciling rows; check the filing when a value is NULL, zero or missing</td></tr>
+        <tr><td>Database schema</td><td>Generated from the database at startup, with the allowed filter values</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="cols">
+    <div>
+      <h3>Output contract</h3>
+      <ul class="plain">
+        <li><code>POST /api/chat</code> with <code>{"question": "..."}</code> returns JSON with a top-level <code>answer</code>, or an SSE stream.</li>
+        <li>SSE events: <code>meta</code>, <code>step</code>, <code>evidence</code>, <code>token</code> (answer text as written), <code>answer</code> (once, <code>{"content": ...}</code>), <code>done</code>, <code>error</code>.</li>
+        <li>The UI reveals streamed text at a steady reading pace, and opens the trace panel only on request.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Recorded for every run</h3>
+      <ul class="plain">
+        <li>Time to first token, time to the start of the answer, model time and tool time.</li>
+        <li>Each model call: start, first token, duration, input, cached, output and reasoning tokens.</li>
+        <li>Each tool call, plus repeated calls, repeated passages, errors and retrieval usage.</li>
+        <li>Shown in the trace panel and stored with the answer for reports by question type.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 4 -->
+<section id="sql">
+  <header>
+    <span class="secno">4</span>
+    <h2>SQL tool design</h2>
+  </header>
+  <p>The agent writes SQLite itself, and the <code>query_sql</code> tool checks and runs it. This handles questions nobody anticipated (ratios, rankings, multi-year comparisons) without a second model in the loop.</p>
+
+  <p class="caption"><b>Table 7.</b> Database access options</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Option</th><th>Verdict</th></tr></thead>
+      <tbody>
+        <tr><td class="chosen">Agent writes SQL; the tool validates and runs it</td><td><span class="chosen">Chosen.</span> One model, no extra hop; the agent sees errors and fixes its own query; the SQL is visible in the trace.</td></tr>
+        <tr><td>A separate text-to-SQL model</td><td>An extra call per query, the SQL hidden from the agent, two prompts to maintain. Worth it only for a very large schema.</td></tr>
+        <tr><td>Fixed metric tools, such as <code>get_metric(company, metric, year)</code></td><td>Breaks on questions it wasn't built for, which matters for an unseen test set.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="cols">
+    <div>
+      <h3>Safety, enforced by the tool</h3>
+      <ul class="plain">
+        <li>A fresh read-only connection per query (<code>mode=ro</code> plus <code>query_only</code>).</li>
+        <li>An authorizer that allows only SELECT, reads and functions; anything else is refused before it runs.</li>
+        <li>A 5-second timeout and a 200-row cap, with a note when rows are cut.</li>
+        <li>Errors and empty results return a short JSON note instead of an exception.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>What the agent sees and follows</h3>
+      <ul class="plain">
+        <li>A compact schema built from the database: tables, columns and the exact filter values (tickers, segments, regions).</li>
+        <li>Do arithmetic in SQL, alias every table in joins, and convert raw USD only in the answer.</li>
+        <li>General data rules: some columns are defined differently by each company (operating expenses, debt), and reconciling rows are not segments.</li>
+        <li>When a value is NULL, zero or missing, derive it from an exact identity or check the filing, and say which source it came from.</li>
+      </ul>
+    </div>
+  </div>
+
+<pre>-- Year-over-year growth with a computed fallback, as in the prompt's example
+SELECT cur.company_ticker,
+       ROUND(100.0 * (cur.revenue - prev.revenue) / prev.revenue, 2) AS revenue_growth_pct,
+       COALESCE(cur.gross_profit, cur.revenue - cur.cost_of_revenue)  AS gross_profit
+FROM income_statements cur
+JOIN income_statements prev
+  ON prev.company_ticker = cur.company_ticker AND prev.fiscal_year = cur.fiscal_year - 1
+WHERE cur.fiscal_year = 2025;</pre>
+</section>
+
+<!-- 5 -->
+<section id="profile">
+  <header>
+    <span class="secno">5</span>
+    <h2>Trade-offs and future work</h2>
+  </header>
+  <p class="caption"><b>Table 8.</b> Trade-offs</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Choice</th><th>Gain</th><th>Cost</th></tr></thead>
+      <tbody>
+      <tr><td><b>Agentic retrieval over one-shot RAG</b></td><td>Answers multi-step questions</td><td>More model calls; capped at 8 turns, 10 searches</td></tr>
+      <tr><td><b>Agent-written SQL</b></td><td>Handles unanticipated questions</td><td>Data quirks rely on prompt rules</td></tr>
+      <tr><td><b>Schema in the prompt</b></td><td>No lookup step</td><td>Re-sent on every model call</td></tr>
+      <tr><td><b>1,024-dim embeddings (of 4,096)</b></td><td>4× smaller index</td><td>Possible small quality loss</td></tr>
+      <tr><td><b>Reranker: top 16 → top 3</b></td><td>Better ranking, fewer tokens</td><td>+0.35 s per filing</td></tr>
+      <tr><td><b>Table summaries at ingestion</b></td><td>Tables found by analyst terms</td><td>One model call per table at build</td></tr>
+      <tr><td><b>Embedded LanceDB</b></td><td>Nothing to install or run</td><td>Single machine only</td></tr>
+      <tr><td><b>Fast, low-cost model</b></td><td>Low latency and cost</td><td>Slow on open-ended reasoning</td></tr>
+      <tr><td><b>Filing check for suspicious values</b></td><td>Fewer wrong figures</td><td>Slower on those questions</td></tr>
+      <tr><td><b>Citations enforced by the prompt</b></td><td>No extra model call</td><td>Not verified automatically</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <h3>Future improvements</h3>
+  <ul class="plain two-col">
+    <li>Compact the context as conversations grow.</li>
+    <li>Web search tool for facts beyond the filings.</li>
+    <li>Richer chunk context for better retrieval.</li>
+    <li>Route model and reasoning effort by query.</li>
+    <li>Durable runs: retries and idempotent tools.</li>
+    <li>Analyst-specific skills.</li>
+    <li>Company and industry domain knowledge.</li>
+    <li>Automated answer scoring on every change.</li>
+    <li>Fewer tokens: skip passages already seen.</li>
+    <li>Compare Fireworks models on cost per correct answer.</li>
+  </ul>
+  <h3>Use of AI tools</h3>
+  <p>Built with Claude Code as a pair programmer for implementation, tests and analysis. Design decisions and reviews were the author's.</p>
+</section>
+
+<footer>Financial Research Assistant · Design as of November 2026 · <a href="/">Prakhar Rastogi</a></footer>
+<script>
+(function () {
+  var root = document.documentElement, btn = document.getElementById("theme-toggle");
+  function isDark() {
+    var t = root.getAttribute("data-theme");
+    return t ? t === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches;
+  }
+  function label() {
+    var dark = isDark();
+    btn.textContent = dark ? "Light mode" : "Dark mode";
+    btn.setAttribute("aria-label", dark ? "Switch to light mode" : "Switch to dark mode");
+  }
+  try { var saved = localStorage.getItem("report-theme"); if (saved) root.setAttribute("data-theme", saved); } catch (e) {}
+  label();
+  btn.addEventListener("click", function () {
+    var next = isDark() ? "light" : "dark";
+    root.setAttribute("data-theme", next);
+    try { localStorage.setItem("report-theme", next); } catch (e) {}
+    label();
+  });
+})();
+</script>
+
+</div>
+
+</body>
+</html>
