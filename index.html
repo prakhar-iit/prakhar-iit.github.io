@@ -198,17 +198,25 @@
         </article>
 
         <article class="card">
-          <p class="tag muted">In progress</p>
+          <p class="tag">Complete · Single-GPU engine</p>
           <h3>Mini LLM Inference Server</h3>
           <p>
-            An LLM inference server I'm building from scratch one optimization at a time, each step
-            paired with a study that predicts, measures and explains its effect on latency and
-            throughput. Planned milestones run from KV caching and continuous batching through paged
-            attention and prefix caching, then go distributed: tensor parallelism, cache-aware routing, prefill/decode disaggregation
-            and multi-node MoE serving.
+            An LLM inference server built from scratch, one optimization at a time: KV cache, static and
+            continuous batching, paged KV cache, prefix caching and FlashInfer attention. Each step is
+            measured on the same 100 requests to show what it adds.
           </p>
-          <p class="stack">Python · PyTorch · CUDA · OpenAI-compatible API</p>
-          <a class="link" href="https://prakhar-iit.github.io/mini-llm-inference-server/course/" target="_blank" rel="noopener">Course →</a>
+          <ul class="stats">
+            <li><b>97×</b> throughput on the same GPU, from 8 to 802 tokens/s</li>
+            <li><b>2.4 s</b> average time to first token, down from 357 s</li>
+            <li><b>61 ms</b> average time per token, down from 121 ms</li>
+          </ul>
+          <p class="meta">Trial run: Llama-3.2-3B on one NVIDIA L4, with about 83% of each prompt shared.</p>
+          <p class="stack">Python · PyTorch · CUDA · FlashInfer · OpenAI-compatible API</p>
+          <p style="display:flex; flex-wrap:wrap; gap:8px 20px; margin:0">
+            <a class="link" href="https://prakhar-iit.github.io/mini-llm-inference-server/report/" target="_blank" rel="noopener">Read the report →</a>
+            <a class="link" href="https://prakhar-iit.github.io/mini-llm-inference-server/course/" target="_blank" rel="noopener">Course →</a>
+            <a class="link" href="https://github.com/prakhar-iit/mini-llm-inference-server" target="_blank" rel="noopener">View on GitHub →</a>
+          </p>
         </article>
       </div>
     </section>
